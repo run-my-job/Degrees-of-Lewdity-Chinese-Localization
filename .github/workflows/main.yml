@@ -3,7 +3,7 @@ name: Build and Deploy
 on:
   release:
     types: [released]
-  workflow_dispatch:
+  workflow_dispatch: null
 
 env:
   DOWNLOAD_RELEASE_TEMP_PATH: ${{ github.workspace }}/modloader-temp
@@ -21,7 +21,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -91,7 +91,7 @@ jobs:
           path: ${{ env.UPLOAD_ARTIFACT_FILEPATH }}
 
   deploy-github:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     needs: build
     steps:
       - uses: actions/checkout@v4
@@ -110,7 +110,7 @@ jobs:
         shell: python3 {0}
         run: |
           import json
-          
+
           for manifest_name in ["${{ env.MANIFEST_JSON_NORMAL_FILENAME }}", "${{ env.MANIFEST_JSON_POLYFILL_FILENAME }}"]:
             with open(f"${{ env.DOWNLOAD_RELEASE_TEMP_PATH }}/{manifest_name}", "r+", encoding="utf-8") as manifest_file:
               manifest_json = json.loads(manifest_file.read())
@@ -132,7 +132,7 @@ jobs:
           target_branch: gh-pages
 
   post-build:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     if: ${{ always() }}
     needs: [build, deploy-github]
     steps:
